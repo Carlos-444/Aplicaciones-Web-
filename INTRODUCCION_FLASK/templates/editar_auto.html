@@ -1,0 +1,42 @@
+{% extends 'nav_footer.html' %}
+{% block title %}Editar Auto{% endblock %}
+
+{% block content %}
+<div class="min-h-screen flex items-center justify-center p-6">
+    <div class="card w-full max-w-md bg-base-100 shadow-xl border border-base-300">
+        <div class="card-body">
+            <h1 class="card-title text-2xl font-bold justify-center mb-2">Editar Auto</h1>
+
+            <form action="{{ url_for('editar_auto', id=auto[0]) }}" method="POST" class="space-y-3">
+                <div>
+                    <label class="label font-semibold py-1">ID:</label>
+                    <input class="input input-bordered w-full bg-base-200" type="text" value="{{ auto[0] }}" readonly>
+                </div>
+
+                <div>
+                    <label class="label font-semibold py-1">Nombre / Marca:</label>
+                    <input class="input input-bordered w-full" type="text" name="nombre" value="{{ auto[1] }}" required>
+                </div>
+
+                <div>
+                    <label class="label font-semibold py-1">Modelo:</label>
+                    <input class="input input-bordered w-full" type="text" name="modelo" value="{{ auto[2] }}" required>
+                </div>
+
+                <div>
+                    <label class="label font-semibold py-1">Color:</label>
+                    <input class="input input-bordered w-full" type="text" name="color" value="{{ auto[3] }}" required>
+                </div>
+
+                <div>
+                    <label class="label font-semibold py-1">Año:</label>
+                    <input class="input input-bordered w-full" type="number" name="ano" value="{{ auto[4] }}" required>
+                </div>
+
+                <button type="submit" class="btn btn-primary w-full mt-2">Guardar cambios</button>
+                <a href="{{ url_for('usuario') }}" class="btn btn-ghost w-full">Regresar</a>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

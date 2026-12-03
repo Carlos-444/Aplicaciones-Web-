@@ -1,29 +1,139 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Panel Usuario</title>
-    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
-    <link href="https://cdn.jsdelivr.net/npm/daisyui@5" rel="stylesheet" type="text/css" />
-</head>
-<body class="p-8">
+{% extends 'nav_footer.html' %}
+{% block title %}Panel Usuario - Uniautos{% endblock %}
 
+{% block content %}
+<div class="container mx-auto p-6 space-y-6">
 
-
-    <!-- es la tarjeta blanca con sombra -->
-    <div class="card w-full max-w-sm bg-base-100 shadow-xl border border-base-300">
-
-        <!-- cuerpo de la tarjeta -->
-        <div class="card-body">
-    <h1 class="text-3xl font-bold">Panel de Usuario</h1>
-    <p class="text-lg mt-2">Bienvenido, <strong>{{ nombre }}</strong></p>
-    <br>
-    <a href="/logout" class="btn btn-error btn-sm">Cerrar sesión</a>
-
-
+    <div class="flex flex-wrap justify-between items-center gap-4">
+        <div>
+            <h1 class="text-3xl font-bold">Sistema de Autos - Uniautos</h1>
+            <p class="text-base mt-1">Bienvenido, <strong>{{ nombre }}</strong></p>
         </div>
+        <a href="/logout" class="btn btn-error btn-sm">Cerrar sesión</a>
+    </div>
+
+    {% with mensajes = get_flashed_messages() %}
+        {% if mensajes %}
+            {% for mensaje in mensajes %}
+                <div role="alert" class="alert alert-success alert-soft">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 shrink-0 stroke-current" fill="none" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    <span>{{ mensaje }}</span>
+                    <button type="button" class="btn btn-sm btn-ghost" onclick="this.parentElement.remove()">✕</button>
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+
+        <!-- Formulario de Registro de Autos -->
+        <div class="card bg-base-100 shadow-xl border border-base-300">
+            <div class="card-body">
+                <h2 class="card-title text-xl font-bold mb-2">Registrar Auto</h2>
+                <form action="{{ url_for('usuario') }}" method="POST" class="space-y-3">
+                    <div>
+                        <label class="label font-semibold py-1">ID:</label>
+                        <input class="input input-bordered w-full" type="number" name="id" placeholder="ID (opcional)">
+                    </div>
+
+                    <div>
+                        <label class="label font-semibold py-1">Nombre / Marca:</label>
+                        <input class="input input-bordered w-full" type="text" name="nombre" required>
+                    </div>
+
+                    <div>
+                        <label class="label font-semibold py-1">Modelo:</label>
+                        <input class="input input-bordered w-full" type="text" name="modelo" required>
+                    </div>
+
+                    <div>
+                        <label class="label font-semibold py-1">Color:</label>
+                        <input class="input input-bordered w-full" type="text" name="color" required>
+                    </div>
+
+                    <div>
+                        <label class="label font-semibold py-1">Año:</label>
+                        <input class="input input-bordered w-full" type="number" name="ano" required>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-full mt-2">Registrar</button>
+                </form>
+            </div>
         </div>
-        
-</body>
-</html>
+
+        <!-- Lista de Autos Registrados -->
+        <div class="card bg-base-100 shadow-xl border border-base-300 lg:col-span-2">
+            <div class="card-body">
+                <h2 class="card-title text-xl font-bold mb-2">Lista de Autos Registrados</h2>
+                <div class="overflow-x-auto">
+                    <table class="table table-zebra">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Nombre</th>
+                                <th>Modelo</th>
+                                <th>Color</th>
+                                <th>Año</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for auto in autos %}
+                            <tr>
+                                <td>{{ auto[0] }}</td>
+                                <td>{{ auto[1] }}</td>
+                                <td>{{ auto[2] }}</td>
+                                <td>{{ auto[3] }}</td>
+                                <td>{{ auto[4] }}</td>
+                                <td class="flex gap-2">
+                                    <a href="{{ url_for('editar_auto', id=auto[0]) }}" class="btn btn-warning btn-sm">Editar</a>
+                                    <button type="button" class="btn btn-error btn-sm"
+                                        data-url="{{ url_for('eliminar_auto', id=auto[0]) }}"
+                                        data-nombre="{{ auto[1] }} {{ auto[2] }}"
+                                        onclick="abrirModalEliminarAuto(this)">
+                                        Eliminar
+                                    </button>
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="6" class="text-center">No hay autos registrados.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- MODAL DE CONFIRMAR ELIMINACIÓN DE AUTO -->
+<dialog id="modal_eliminar_auto" class="modal">
+    <div class="modal-box">
+        <h3 class="font-bold text-lg text-error">Confirmar eliminación</h3>
+        <p class="py-4" id="texto_modal_eliminar_auto">¿Estás seguro de eliminar este auto?</p>
+        <form id="form_eliminar_auto" method="POST">
+            <div class="modal-action">
+                <button type="button" class="btn btn-ghost" onclick="modal_eliminar_auto.close()">Cancelar</button>
+                <button type="submit" class="btn btn-error">Sí, eliminar</button>
+            </div>
+        </form>
+    </div>
+    <form method="dialog" class="modal-backdrop">
+        <button>Cerrar</button>
+    </form>
+</dialog>
+
+<script>
+    function abrirModalEliminarAuto(btn) {
+        document.getElementById('form_eliminar_auto').action = btn.dataset.url;
+        document.getElementById('texto_modal_eliminar_auto').textContent =
+            '¿Estás seguro de eliminar el auto "' + btn.dataset.nombre + '"? Esta acción no se puede deshacer.';
+        modal_eliminar_auto.showModal();
+    }
+</script>
+{% endblock %}

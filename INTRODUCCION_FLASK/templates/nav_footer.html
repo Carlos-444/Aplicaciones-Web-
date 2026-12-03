@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}Mi aplicación{% endblock %}</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+
+    <link href="https://cdn.jsdelivr.net/npm/daisyui@5" rel="stylesheet" type="text/css" />
+</head>
+<body class="min-h-screen flex flex-col m-0">
+
+    <!-- NAVBAR -->
+    <div class="navbar bg-base-100 shadow-sm">
+        <div class="flex-1">
+            <a href="/" class="btn btn-ghost text-xl">Mi Aplicación</a>
+        </div>
+        <div class="flex-none gap-2">
+            {% if session.get('nombre') %}
+            <div class="dropdown dropdown-end">
+                <div tabindex="0" role="button" class="btn btn-ghost btn-circle avatar placeholder">
+                    <div class="bg-neutral text-neutral-content w-10 rounded-full flex items-center justify-center">
+                        <span class="text-sm font-bold">{{ session['nombre'][0] | upper }}</span>
+                    </div>
+                </div>
+                <ul tabindex="0" class="menu menu-sm dropdown-content bg-base-100 rounded-box z-1 mt-3 w-52 p-2 shadow">
+                    <li class="menu-title">{{ session['nombre'] }}</li>
+                    <li><a href="/logout" class="text-error">Cerrar sesión</a></li>
+                </ul>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- CONTENIDO -->
+    <main class="flex-1">
+        {% block content %}
+        {% endblock %}
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="w-full bg-neutral text-neutral-content p-10 text-center">
+        <p class="text-base">
+            Juan Carlos footer 
+        </p>
+    </footer>
+
+</body>
+
+</html>

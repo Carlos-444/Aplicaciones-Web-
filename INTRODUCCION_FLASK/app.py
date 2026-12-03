@@ -1,5 +1,5 @@
 #importamos libreria de flask
-from flask import Flask, redirect, render_template, request, url_for, session
+from flask import Flask, redirect, render_template, request, url_for, session, flash
 
 #Importar la libreria de MYSQL para flask
 from flask_mysqldb import MySQL
@@ -159,19 +159,149 @@ def admin():
         nombre=session["nombre"],
         listUsers=conUsuarios
     )
+
+
+@app.route("/eliminar_usuario/<int:id>", methods=["POST"])
+def eliminar_usuario(id):
+    if "id_usuario" not in session:
+        return redirect(url_for("login"))
+
+    if "admin" not in str(session.get("rol", "")).lower():
+        return "Acceso denegado", 403
+
+    if id == session.get("id_usuario"):
+        flash("No puedes eliminar tu propio usuario activo.")
+        return redirect(url_for("admin"))
+
+    con = mysql.connection.cursor()
+    con.execute("DELETE FROM usuarios WHERE id = %s", (id,))
+    mysql.connection.commit()
+    con.close()
+
+    flash("Usuario eliminado correctamente.")
+    return redirect(url_for("admin"))
+
+
+@app.route("/editar_usuario/<int:id>", methods=["POST"])
+def editar_usuario(id):
+    if "id_usuario" not in session:
+        return redirect(url_for("login"))
+
+    if "admin" not in str(session.get("rol", "")).lower():
+        return "Acceso denegado", 403
+
+    nueva_password = request.form.get("password", "").strip()
+
+    if not nueva_password:
+        flash("Debes ingresar una nueva contraseña.")
+        return redirect(url_for("admin"))
+
+    hash_seguro = generate_password_hash(nueva_password)
+
+    con = mysql.connection.cursor()
+    con.execute(
+        "UPDATE usuarios SET password_hash = %s WHERE id = %s",
+        (hash_seguro, id)
+    )
+    mysql.connection.commit()
+    con.close()
+
+    flash("Contraseña actualizada correctamente.")
+    return redirect(url_for("admin"))
     
 
-#ruta de usuario
-@app.route("/usuario")
+#ruta de usuario (Sistema de Autos - Uniautos)
+@app.route("/usuario", methods=["GET", "POST"])
 def usuario():
     if "id_usuario" not in session:
         return redirect(url_for("login"))
-    
-    if "admin" in session.get("rol", ""):
-        # El admin también puede ver la vista o redirigir a admin
-        pass
-    
-    return render_template("usuarios.html", nombre=session.get("nombre"))
+
+    cursor = mysql.connection.cursor()
+
+    if request.method == "POST":
+        id_auto = request.form.get("id")
+        nombre = request.form.get("nombre")
+        modelo = request.form.get("modelo")
+        color = request.form.get("color")
+        ano = request.form.get("ano")
+
+        if id_auto and id_auto.strip():
+            cursor.execute(
+                "INSERT INTO uniautos.autos (id, nombre, modelo, color, ano) VALUES (%s, %s, %s, %s, %s)",
+                (id_auto, nombre, modelo, color, ano)
+            )
+        else:
+            cursor.execute(
+                "INSERT INTO uniautos.autos (nombre, modelo, color, ano) VALUES (%s, %s, %s, %s)",
+                (nombre, modelo, color, ano)
+            )
+
+        mysql.connection.commit()
+        cursor.close()
+        flash("Auto registrado correctamente.")
+        return redirect(url_for("usuario"))
+
+    cursor.execute("SELECT * FROM uniautos.autos")
+    autos = cursor.fetchall()
+    cursor.close()
+
+    return render_template("usuarios.html", nombre=session.get("nombre"), autos=autos)
+
+
+@app.route("/editar_auto/<id>", methods=["GET", "POST"])
+def editar_auto(id):
+    if "id_usuario" not in session:
+        return redirect(url_for("login"))
+
+    cursor = mysql.connection.cursor()
+
+    if request.method == "POST":
+        nombre = request.form.get("nombre")
+        modelo = request.form.get("modelo")
+        color = request.form.get("color")
+        ano = request.form.get("ano")
+
+        cursor.execute(
+            "UPDATE uniautos.autos SET nombre = %s, modelo = %s, color = %s, ano = %s WHERE id = %s",
+            (nombre, modelo, color, ano, id)
+        )
+        mysql.connection.commit()
+        cursor.close()
+        flash("Auto actualizado correctamente.")
+        return redirect(url_for("usuario"))
+
+    cursor.execute("SELECT * FROM uniautos.autos WHERE id = %s", (id,))
+    auto = cursor.fetchone()
+    cursor.close()
+
+    if not auto:
+        return redirect(url_for("usuario"))
+
+    return render_template("editar_auto.html", auto=auto)
+
+
+@app.route("/eliminar_auto/<id>", methods=["GET", "POST"])
+def eliminar_auto(id):
+    if "id_usuario" not in session:
+        return redirect(url_for("login"))
+
+    cursor = mysql.connection.cursor()
+
+    if request.method == "POST":
+        cursor.execute("DELETE FROM uniautos.autos WHERE id = %s", (id,))
+        mysql.connection.commit()
+        cursor.close()
+        flash("Auto eliminado correctamente.")
+        return redirect(url_for("usuario"))
+
+    cursor.execute("SELECT * FROM uniautos.autos WHERE id = %s", (id,))
+    auto = cursor.fetchone()
+    cursor.close()
+
+    if not auto:
+        return redirect(url_for("usuario"))
+
+    return render_template("eliminar_auto.html", auto=auto)
 
 
 #ruta de logout

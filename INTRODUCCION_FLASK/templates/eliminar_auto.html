@@ -1,0 +1,42 @@
+{% extends 'nav_footer.html' %}
+{% block title %}Eliminar Auto{% endblock %}
+
+{% block content %}
+<div class="min-h-screen flex items-center justify-center p-6">
+    <div class="card w-full max-w-md bg-base-100 shadow-xl border border-base-300">
+        <div class="card-body">
+            <h1 class="card-title text-2xl font-bold justify-center mb-2">Eliminar Auto</h1>
+
+            <form action="{{ url_for('eliminar_auto', id=auto[0]) }}" method="POST" class="space-y-3">
+                <div>
+                    <label class="label font-semibold py-1">ID:</label>
+                    <input class="input input-bordered w-full bg-base-200" type="text" value="{{ auto[0] }}" readonly>
+                </div>
+
+                <div>
+                    <label class="label font-semibold py-1">Nombre / Marca:</label>
+                    <input class="input input-bordered w-full bg-base-200" type="text" value="{{ auto[1] }}" readonly>
+                </div>
+
+                <div>
+                    <label class="label font-semibold py-1">Modelo:</label>
+                    <input class="input input-bordered w-full bg-base-200" type="text" value="{{ auto[2] }}" readonly>
+                </div>
+
+                <div>
+                    <label class="label font-semibold py-1">Color:</label>
+                    <input class="input input-bordered w-full bg-base-200" type="text" value="{{ auto[3] }}" readonly>
+                </div>
+
+                <div>
+                    <label class="label font-semibold py-1">Año:</label>
+                    <input class="input input-bordered w-full bg-base-200" type="number" value="{{ auto[4] }}" readonly>
+                </div>
+
+                <button type="submit" class="btn btn-error w-full mt-2">Eliminar</button>
+                <a href="{{ url_for('usuario') }}" class="btn btn-ghost w-full">Cancelar</a>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
